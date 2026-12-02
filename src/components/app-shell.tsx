@@ -8,8 +8,10 @@ import {
   LogOut,
   HardHat,
   AlertTriangle,
+  Settings,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { OnboardingWizard } from "@/components/onboarding-wizard";
 import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +30,7 @@ interface AppShellProps {
 }
 
 export function AppShell({ title, subtitle, action, children }: AppShellProps) {
-  const { user, loading, isConfigured, signOut } = useAuth();
+  const { user, membro, perfil, loading, isConfigured, signOut } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -47,6 +49,10 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
         </div>
       </div>
     );
+  }
+
+  if (isConfigured && user && perfil && !perfil.onboarding_concluido) {
+    return <OnboardingWizard />;
   }
 
   return (
@@ -84,12 +90,26 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
               </Link>
             );
           })}
+          <Link
+            to="/configuracoes"
+            className={cn(
+              "flex h-12 items-center gap-3 rounded-xl px-4 text-base font-medium transition-colors",
+              pathname === "/configuracoes"
+                ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Settings className="h-5 w-5 shrink-0" />
+            <span>Configurações</span>
+          </Link>
         </nav>
 
         <div className="border-t border-sidebar-border p-3">
           {user ? (
             <div className="space-y-2">
-              <p className="truncate px-2 text-xs text-muted-foreground">{user.email}</p>
+              <p className="truncate px-2 text-xs font-medium text-foreground">
+                {membro?.nome ?? user.email}
+              </p>
               <Button
                 variant="outline"
                 className="h-11 w-full justify-start gap-2 rounded-xl text-sm"
@@ -133,17 +153,20 @@ export function AppShell({ title, subtitle, action, children }: AppShellProps) {
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {action}
-              {user && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-11 w-11 rounded-xl md:hidden"
-                  onClick={() => void signOut()}
-                  aria-label="Sair"
-                >
-                  <LogOut className="h-5 w-5" />
-                </Button>
-              )}
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className={cn(
+                  "h-11 w-11 rounded-xl md:hidden",
+                  pathname === "/configuracoes" && "bg-accent text-primary",
+                )}
+                aria-label="Configurações"
+              >
+                <Link to="/configuracoes">
+                  <Settings className="h-5 w-5" />
+                </Link>
+              </Button>
             </div>
           </div>
         </header>

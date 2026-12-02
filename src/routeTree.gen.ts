@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CadastrosRouteImport } from './routes/cadastros'
+import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as DespesasRouteImport } from './routes/despesas'
 import { Route as EtapasRouteImport } from './routes/etapas'
 
@@ -30,6 +31,11 @@ const CadastrosRoute = CadastrosRouteImport.update({
   path: '/cadastros',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DespesasRoute = DespesasRouteImport.update({
   id: '/despesas',
   path: '/despesas',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/cadastros': typeof CadastrosRoute
+  '/configuracoes': typeof ConfiguracoesRoute
   '/despesas': typeof DespesasRoute
   '/etapas': typeof EtapasRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/cadastros': typeof CadastrosRoute
+  '/configuracoes': typeof ConfiguracoesRoute
   '/despesas': typeof DespesasRoute
   '/etapas': typeof EtapasRoute
 }
@@ -60,21 +68,31 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/cadastros': typeof CadastrosRoute
+  '/configuracoes': typeof ConfiguracoesRoute
   '/despesas': typeof DespesasRoute
   '/etapas': typeof EtapasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/cadastros' | '/despesas' | '/etapas'
+  fullPaths:
+    '/' | '/auth' | '/cadastros' | '/configuracoes' | '/despesas' | '/etapas'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/cadastros' | '/despesas' | '/etapas'
-  id: '__root__' | '/' | '/auth' | '/cadastros' | '/despesas' | '/etapas'
+  to: '/' | '/auth' | '/cadastros' | '/configuracoes' | '/despesas' | '/etapas'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/cadastros'
+    | '/configuracoes'
+    | '/despesas'
+    | '/etapas'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   CadastrosRoute: typeof CadastrosRoute
+  ConfiguracoesRoute: typeof ConfiguracoesRoute
   DespesasRoute: typeof DespesasRoute
   EtapasRoute: typeof EtapasRoute
 }
@@ -102,6 +120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CadastrosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/configuracoes': {
+      id: '/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof ConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/despesas': {
       id: '/despesas'
       path: '/despesas'
@@ -123,6 +148,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   CadastrosRoute: CadastrosRoute,
+  ConfiguracoesRoute: ConfiguracoesRoute,
   DespesasRoute: DespesasRoute,
   EtapasRoute: EtapasRoute,
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, ListChecks, Pencil, Trash2 } from "lucide-react";
+import { Plus, ListChecks, Pencil, Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ function EtapasPage() {
   const [ordem, setOrdem] = useState("1");
 
   const { data: etapas = [], isLoading } = useQuery<Etapa[]>({
-    queryKey: ["etapas", user?.id],
+    queryKey: ["etapas"],
     enabled: Boolean(isConfigured && user),
     queryFn: async () => {
       const supabase = getSupabaseClient();
@@ -96,7 +96,7 @@ function EtapasPage() {
       } else {
         const { error } = await supabase
           .from("etapas")
-          .insert({ nome: trimmed, orcado: parsedOrcado, ordem: parsedOrdem, user_id: user.id });
+          .insert({ nome: trimmed, orcado: parsedOrcado, ordem: parsedOrdem });
         if (error) throw error;
       }
     },
@@ -125,6 +125,33 @@ function EtapasPage() {
     },
     onError: (err: Error) => {
       toast.error(err.message || "Erro ao excluir etapa.");
+    },
+  });
+
+  const reorderMutation = useMutation({
+    mutationFn: async ({ index, direction }: { index: number; direction: -1 | 1 }) => {
+      const supabase = getSupabaseClient();
+      if (!supabase) throw new Error("Supabase não conectado.");
+      const targetIndex = index + direction;
+      const current = etapas[index];
+      const target = etapas[targetIndex];
+      if (!current || !target) return;
+
+      const currentOrdem = current.ordem;
+      const targetOrdem = target.ordem === current.ordem ? targetIndex + 1 : target.ordem;
+
+      const [res1, res2] = await Promise.all([
+        supabase.from("etapas").update({ ordem: targetOrdem }).eq("id", current.id),
+        supabase.from("etapas").update({ ordem: currentOrdem }).eq("id", target.id),
+      ]);
+      if (res1.error) throw res1.error;
+      if (res2.error) throw res2.error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["etapas"] });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao reordenar etapas.");
     },
   });
 
@@ -179,7 +206,7 @@ function EtapasPage() {
         </Card>
       ) : (
         <div className="space-y-2.5">
-          {etapas.map((etapa) => (
+          {etapas.map((etapa, index) => (
             <Card key={etapa.id} className="rounded-2xl border-border bg-card shadow-xs">
               <CardContent className="flex items-center justify-between gap-3 p-4">
                 <div className="flex min-w-0 items-center gap-3">
@@ -193,7 +220,27 @@ function EtapasPage() {
                     </p>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-0.5">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-10 w-10 rounded-xl text-muted-foreground hover:text-foreground"
+                    disabled={index === 0 || reorderMutation.isPending}
+                    onClick={() => reorderMutation.mutate({ index, direction: -1 })}
+                    aria-label={`Subir ${etapa.nome}`}
+                  >
+                    <ArrowUp className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-10 w-10 rounded-xl text-muted-foreground hover:text-foreground"
+                    disabled={index === etapas.length - 1 || reorderMutation.isPending}
+                    onClick={() => reorderMutation.mutate({ index, direction: 1 })}
+                    aria-label={`Descer ${etapa.nome}`}
+                  >
+                    <ArrowDown className="h-4 w-4" />
+                  </Button>
                   <Button
                     variant="ghost"
                     size="icon"

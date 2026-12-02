@@ -72,7 +72,7 @@ function CadastrosPage() {
   const [deleting, setDeleting] = useState<Contato | null>(null);
 
   const { data: contatos = [], isLoading } = useQuery<Contato[]>({
-    queryKey: ["contatos", user?.id],
+    queryKey: ["contatos"],
     enabled: Boolean(isConfigured && user),
     queryFn: async () => {
       const supabase = getSupabaseClient();
@@ -127,9 +127,7 @@ function CadastrosPage() {
         const { error } = await supabase.from("contatos").update(payload).eq("id", editing.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase
-          .from("contatos")
-          .insert({ ...payload, user_id: user.id });
+        const { error } = await supabase.from("contatos").insert(payload);
         if (error) throw error;
       }
     },

@@ -2,10 +2,23 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 export type ContatoTipo = "pedreiro" | "ajudante" | "fornecedor" | "outro";
 export type DespesaCategoria = "mao_de_obra" | "material" | "equipamento" | "outros";
+export type Tema = "claro" | "escuro";
+export type Paleta = "azul" | "verde" | "laranja" | "grafite";
+
+export interface Membro {
+  user_id: string;
+  nome: string;
+}
+
+export interface Perfil {
+  user_id: string;
+  tema: Tema | null;
+  paleta: Paleta | null;
+  onboarding_concluido: boolean;
+}
 
 export interface Contato {
   id: string;
-  user_id: string;
   tipo: ContatoTipo;
   nome: string;
   segmento: string | null;
@@ -16,7 +29,6 @@ export interface Contato {
 
 export interface Etapa {
   id: string;
-  user_id: string;
   nome: string;
   orcado: number;
   ordem: number;
@@ -24,7 +36,6 @@ export interface Etapa {
 
 export interface Despesa {
   id: string;
-  user_id: string;
   data: string;
   categoria: DespesaCategoria;
   descricao: string;
@@ -35,6 +46,7 @@ export interface Despesa {
   contato_id: string | null;
   etapa_id: string | null;
   comprovante_url: string | null;
+  created_by: string | null;
   created_at: string;
 }
 

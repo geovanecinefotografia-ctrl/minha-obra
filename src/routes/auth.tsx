@@ -24,13 +24,11 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { user } = useAuth();
+  const { user, unauthorizedMessage, clearUnauthorized } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [confirmationSent, setConfirmationSent] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -51,44 +49,20 @@ function AuthPage() {
       toast.error("Preencha e-mail e senha.");
       return;
     }
-    if (mode === "signup" && password.length < 6) {
-      toast.error("A senha deve ter pelo menos 6 caracteres.");
-      return;
-    }
 
     setSubmitting(true);
-    setConfirmationSent(false);
+    clearUnauthorized();
 
     try {
-      if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password,
-        });
-        if (error) {
-          toast.error(error.message);
-          return;
-        }
-        toast.success("Login realizado!");
-        navigate({ to: "/", replace: true });
-      } else {
-        const { data, error } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password,
-          options: { emailRedirectTo: window.location.origin },
-        });
-        if (error) {
-          toast.error(error.message);
-          return;
-        }
-        if (data.session) {
-          toast.success("Conta criada com sucesso!");
-          navigate({ to: "/", replace: true });
-        } else {
-          setConfirmationSent(true);
-          toast.success("Verifique seu e-mail para confirmar a conta.");
-        }
+      const { error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+      if (error) {
+        toast.error(error.message);
+        return;
       }
+      navigate({ to: "/", replace: true });
     } finally {
       setSubmitting(false);
     }
@@ -123,99 +97,69 @@ function AuthPage() {
           </Card>
         )}
 
+        {unauthorizedMessage && (
+          <Card className="border-destructive/40 bg-destructive/10">
+            <CardContent className="flex items-center gap-3 p-4 text-sm font-medium text-destructive">
+              <AlertTriangle className="h-5 w-5 shrink-0" />
+              <span>{unauthorizedMessage}</span>
+            </CardContent>
+          </Card>
+        )}
+
         <Card className="rounded-2xl border-border shadow-sm">
           <CardHeader className="pb-4">
-            <CardTitle className="text-xl">
-              {mode === "login" ? "Entrar na sua conta" : "Criar conta"}
-            </CardTitle>
+            <CardTitle className="text-xl">Entrar na sua conta</CardTitle>
             <CardDescription>
-              {mode === "login"
-                ? "Use seu e-mail e senha para acessar sua obra."
-                : "Cadastre-se com e-mail e senha para começar."}
+              Acesso restrito aos membros cadastrados da obra.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {confirmationSent ? (
-              <div className="space-y-4 rounded-xl bg-accent p-4 text-center text-sm text-accent-foreground">
-                <p className="font-semibold">Confirme seu e-mail</p>
-                <p>
-                  Enviamos um link de confirmação para <strong>{email}</strong>. Abra o link e
-                  depois volte para entrar.
-                </p>
-                <Button
-                  variant="outline"
-                  className="h-12 w-full rounded-xl text-base"
-                  onClick={() => {
-                    setConfirmationSent(false);
-                    setMode("login");
-                  }}
-                >
-                  Ir para login
-                </Button>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="auth-email" className="text-sm font-semibold">
+                  E-mail
+                </Label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-muted-foreground" />
+                  <Input
+                    id="auth-email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="voce@exemplo.com"
+                    className="h-12 rounded-xl pl-11 text-base"
+                  />
+                </div>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="auth-email" className="text-sm font-semibold">
-                    E-mail
-                  </Label>
-                  <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-muted-foreground" />
-                    <Input
-                      id="auth-email"
-                      type="email"
-                      inputMode="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="voce@exemplo.com"
-                      className="h-12 rounded-xl pl-11 text-base"
-                    />
-                  </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="auth-password" className="text-sm font-semibold">
+                  Senha
+                </Label>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-muted-foreground" />
+                  <Input
+                    id="auth-password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="h-12 rounded-xl pl-11 text-base"
+                  />
                 </div>
+              </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="auth-password" className="text-sm font-semibold">
-                    Senha
-                  </Label>
-                  <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-muted-foreground" />
-                    <Input
-                      id="auth-password"
-                      type="password"
-                      autoComplete={mode === "login" ? "current-password" : "new-password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="h-12 rounded-xl pl-11 text-base"
-                    />
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  className="h-12 w-full rounded-xl text-base font-semibold"
-                  disabled={submitting || !isSupabaseConfigured}
-                >
-                  {submitting
-                    ? "Aguarde..."
-                    : mode === "login"
-                      ? "Entrar"
-                      : "Criar conta"}
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="h-11 w-full rounded-xl text-sm text-muted-foreground"
-                  onClick={() => setMode(mode === "login" ? "signup" : "login")}
-                >
-                  {mode === "login"
-                    ? "Ainda não tem conta? Criar conta"
-                    : "Já tem conta? Entrar"}
-                </Button>
-              </form>
-            )}
+              <Button
+                type="submit"
+                className="h-12 w-full rounded-xl text-base font-semibold"
+                disabled={submitting || !isSupabaseConfigured}
+              >
+                {submitting ? "Entrando..." : "Entrar"}
+              </Button>
+            </form>
           </CardContent>
         </Card>
       </div>
