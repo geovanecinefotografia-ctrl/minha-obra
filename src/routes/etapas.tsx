@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { getSupabaseClient, type Etapa } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
+import { reorderEtapas } from "@/lib/etapa-order";
 
 const currencyFmt = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -132,25 +133,18 @@ function EtapasPage() {
     mutationFn: async ({ index, direction }: { index: number; direction: -1 | 1 }) => {
       const supabase = getSupabaseClient();
       if (!supabase) throw new Error("Supabase não conectado.");
-      const targetIndex = index + direction;
-      const current = etapas[index];
-      const target = etapas[targetIndex];
-      if (!current || !target) return;
-
-      const currentOrdem = current.ordem;
-      const targetOrdem = target.ordem === current.ordem ? targetIndex + 1 : target.ordem;
-
-      const [res1, res2] = await Promise.all([
-        supabase.from("etapas").update({ ordem: targetOrdem }).eq("id", current.id),
-        supabase.from("etapas").update({ ordem: currentOrdem }).eq("id", target.id),
-      ]);
-      if (res1.error) throw res1.error;
-      if (res2.error) throw res2.error;
+      const updates = reorderEtapas(etapas, index, direction);
+      const results = await Promise.all(
+        updates.map(({ id, ordem }) => supabase.from("etapas").update({ ordem }).eq("id", id)),
+      );
+      const failed = results.find((result) => result.error);
+      if (failed?.error) throw failed.error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["etapas"] });
     },
     onError: (err: Error) => {
+      void queryClient.invalidateQueries({ queryKey: ["etapas"] });
       toast.error(err.message || "Erro ao reordenar etapas.");
     },
   });

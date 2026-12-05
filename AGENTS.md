@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Keep stage reordering in the browser-safe `etapa-order` helper and persist a unique sequential order for the complete list; duplicate order values must not prevent moving a stage.
