@@ -1,6 +1,8 @@
-# Retomada da base
+# Sistema local completo de gestão de obras
 
-- [x] Conferir o pedido anterior e preservar Painel e Despesas como placeholders.
-- [x] Reproduzir e corrigir a reordenação de etapas com ordens repetidas.
-- [x] Executar os testes e conferir a navegação no celular e no computador (8 testes aprovados; sem erros nas telas).
-- [ ] Validar login e persistência reais — depende da conexão externa e do SQL executado pelo usuário.
+- [ ] Aplicar a identidade visual, navegação recolhível e cinco itens no celular.
+- [ ] Implementar dados locais, três exemplos, cálculos consistentes, backup, restauração e desfazer.
+- [ ] Implementar Painel, Obras, Cronograma, Diário, Orçamento, Materiais, Equipe, Documentos e Relatórios.
+- [ ] Testar cálculos, formulários, exclusão, desfazer, filtros, exportações e restauração.
+- [ ] Conferir as telas em 1440px, 1024px e 390px.
+- [ ] Gerar e testar o ZIP que abre direto no navegador e documentar limitações.
